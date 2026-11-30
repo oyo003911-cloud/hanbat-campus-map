@@ -4383,7 +4383,18 @@
     var placed = (obstacles || []).slice();
     var out = [];
     var order = items.map(function (_, i) { return i; });
-    order.sort(function (a, b) { return (items[a].pri || 0) - (items[b].pri || 0); });
+    /* 건물이 몰린 곳을 먼저 배치하고, 그다음에 중요한 건물 순으로 — 한 곳에 몰려도 서로 밀어내기가 고르게 된다 */
+    var dens = items.map(function (a) {
+      var c = 0;
+      for (var i = 0; i < items.length; i++) {
+        if (Math.abs(items[i].x - a.x) <= 40 && Math.abs(items[i].y - a.y) <= 40) c += 1;
+      }
+      return c;
+    });
+    order.sort(function (a, b) {
+      if (dens[b] !== dens[a]) return dens[b] - dens[a];
+      return (items[a].pri || 0) - (items[b].pri || 0);
+    });
     order.forEach(function (idx) {
       var it = items[idx];
       var w = it.w, h = it.h;
