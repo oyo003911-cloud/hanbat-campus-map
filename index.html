@@ -530,8 +530,8 @@
       overflow: hidden;
       background: var(--map-bg);
     }
-    #leaflet-map { width: 100%; height: 380px; display: none; background: var(--map-bg); }
-    #offline-map { width: 100%; height: 380px; display: block; background: var(--map-bg); touch-action: none; -webkit-user-select: none; user-select: none; }
+    #leaflet-map { width: 100%; height: 100%; display: none; background: var(--map-bg); }
+    #offline-map { width: 100%; height: 100%; display: block; background: var(--map-bg); touch-action: none; -webkit-user-select: none; user-select: none; }
     #offline-map svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
     #offline-map.dragging svg { cursor: grabbing; }
     #offline-map path[data-obldg], #offline-map rect[data-obldg], #offline-map circle[data-obldg] { cursor: pointer; }
@@ -1916,6 +1916,39 @@
     .map-label-wrap .map-label.dest { font-size: 12px; font-weight: 800; }
     .map-label-wrap .map-label.above { transform: translate(-50%, -190%); }
     .map-label-wrap .map-label.below { transform: translate(-50%, 70%); }
+    /* 건물 이름표 — 건물 번호와 이름을 함께 보여 준다 */
+    .map-label-wrap .map-label.bldg {
+      display: block;
+      padding: 0 2px;
+      border-radius: 6px;
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+      word-break: keep-all;
+      transform: translate(-50%, -50%);
+      text-shadow: 0 0 2px #FFFFFF, 0 0 3px #F2F4F6, 0 0 4px #FFFFFF, 0 0 5px #EDF0F3;
+    }
+    .map-label-wrap .map-label.bldg .lb-code {
+      display: inline;
+      font-size: 8px;
+      font-weight: 800;
+      color: #2C5BD0;
+      letter-spacing: 0;
+      margin-right: 2px;
+    }
+    .map-label-wrap .map-label.bldg .lb-name {
+      display: inline;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    /* 튜토리얼에서 시트(출발지·시간표)를 직접 둘러보는 동안에는 스크림·말풍선을 걷는다 */
+    #tut.hold .tut-ring, #tut.hold .tut-card, #tut.hold .tut-dog { display: none; }
+    /* 건물에서 조금 비켜 놓인 이름표를 건물과 잇는 얇은 안내선 */
+    .label-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 450; overflow: visible; }
+    .label-lines line { stroke: #98A2B3; stroke-width: 1; stroke-dasharray: 2 2; }
+    .label-lines circle { fill: #6B7684; }
   </style>
 </head>
 <body>
@@ -2250,7 +2283,7 @@
       </div>
     </div>
 
-    <button class="danger-link" id="btn-reset-all">초기화 (새 학기 시작)</button>
+    <button class="danger-link" id="btn-reset-all">초기화 (시간표·기록 지우기)</button>
     <p class="set-note">시간표·기록·기본 출발지는 이 기기(브라우저)에만 저장되고 서버로 보내지 않아요.</p>
   </div>
 </div>
@@ -2788,7 +2821,7 @@
     {code:'N12',name:'동아리관',en:'Club Building',cat:'N',lat:36.354026,lng:127.301024,levels:3,desc:'교내 동아리방이 모여 있는 건물입니다. 중앙동아리 방과 동아리 연합회실이 있습니다.',floors:[['1층','동아리연합회실·공용라운지'],['2층','동아리방'],['3층','동아리방·연습실']],rooms:{}},
     {code:'N13',name:'그린에너지관',en:'Green Energy Building',cat:'N',lat:36.354782,lng:127.302506,levels:5,desc:'캠퍼스 북쪽 끝에 있는 에너지·환경 계열 연구동입니다. 정문에서 가장 먼 건물이라 시간을 넉넉히 잡으세요.',floors:[['1층','로비·강의실'],['2~4층','연구·실험실'],['5층','세미나실']],rooms:{}},
     {code:'S0',name:'국제교류관',en:'International Exchange Center',cat:'S',lat:36.3504,lng:127.298893,levels:3,desc:'국제교류팀과 어학 관련 시설이 있는 건물입니다. 1층에 카페(이디야 2호점)가 있어 정문 쪽에서 만나기 좋습니다.',floors:[['1층','국제교류팀·카페 이디야 2호점'],['2층','어학교육실·강의실'],['3층','국제학생 지원실']],rooms:{}},
-    {code:'S1',name:'도서관 (S1-1 디지털도서관 포함)',en:'Library / Digital Library',cat:'S',lat:36.350264,lng:127.301502,levels:5,desc:'중앙도서관입니다. 열람실·자료실과 SW 실습실(504호)이 있고, 1층에 무인증명발급기가 있습니다. 옆의 S1-1 디지털도서관과 이어져 있습니다.',floors:[['1층','안내데스크·무인증명발급기·반납함'],['2층','단행본자료실·제1열람실(24시간)'],['3층','제2열람실·정기간행물'],['4층','제3열람실·그룹스터디룸'],['5층','SW 실습실 504호·세미나실']],rooms:{'2':[{no:'201',name:'단행본자료실',t:'etc'}], '3':[{no:'301',name:'제2열람실',t:'etc'}], '4':[{no:'401',name:'제3열람실',t:'etc'},{no:'402',name:'그룹스터디룸',t:'etc'}], '5':[{no:'504',name:'SW 실습실 (스크래치)',t:'lab'}]}},
+    {code:'S1',name:'도서관 (S1-1 디지털도서관 포함)',label:'도서관',en:'Library / Digital Library',cat:'S',lat:36.350264,lng:127.301502,levels:5,desc:'중앙도서관입니다. 열람실·자료실과 SW 실습실(504호)이 있고, 1층에 무인증명발급기가 있습니다. 옆의 S1-1 디지털도서관과 이어져 있습니다.',floors:[['1층','안내데스크·무인증명발급기·반납함'],['2층','단행본자료실·제1열람실(24시간)'],['3층','제2열람실·정기간행물'],['4층','제3열람실·그룹스터디룸'],['5층','SW 실습실 504호·세미나실']],rooms:{'2':[{no:'201',name:'단행본자료실',t:'etc'}], '3':[{no:'301',name:'제2열람실',t:'etc'}], '4':[{no:'401',name:'제3열람실',t:'etc'},{no:'402',name:'그룹스터디룸',t:'etc'}], '5':[{no:'504',name:'SW 실습실 (스크래치)',t:'lab'}]}},
     {code:'S2',name:'학생회관',en:'Student Center',cat:'S',lat:36.350602,lng:127.299964,levels:4,desc:'학생 생활의 중심입니다. 1층 학생식당·편의점·구내서점·보건진료소, 2층 대학일자리본부와 KB국민은행 출장소, 3층 학생상담센터가 있습니다.',floors:[['1층','학생식당·편의점·구내서점·보건진료소'],['2층','대학일자리본부·KB국민은행 출장소'],['3층','학생상담센터·취업상담실'],['4층','동아리실·학생자치기구']],rooms:{'1':[{no:'101',name:'학생식당',t:'etc'},{no:'102',name:'편의점',t:'etc'},{no:'103',name:'보건진료소',t:'office'},{no:'104',name:'구내서점',t:'etc'}], '2':[{no:'201',name:'대학일자리본부',t:'office'},{no:'202',name:'국민은행 출장소',t:'office'}], '3':[{no:'301',name:'학생상담센터',t:'office'},{no:'302',name:'취업상담실',t:'office'}]}},
     {code:'S3',name:'경상학관',en:'College of Economics and Business',cat:'S',lat:36.349276,lng:127.299785,levels:7,desc:'경상대학(경제·금융경제·경영·회계세무·융합경영) 건물로 지하 1층부터 7층까지 있습니다. 1층 로비에서 계단 쪽에 엘리베이터가 있고(문은 계단 쪽으로 열립니다), 3층 306호에 금융경제학과 사무실, 7층 706호에 경제학과 학과장실이 있습니다. 4층 404호와 7층 711호에서 전공 수업이 열립니다.',floors:[['B1','전기실(B01)·기계실(B02)'],['1층','강의실 101·105·107·108, 준비실 102, 강사휴게실 103, 관리실 104, 과제도서실 106, 빅데이터비즈니스학과 사무실 103-1'],['2층','강의실 201·204·205, 경상대학 통합학과사무실 202, 경상대학장실 203, 상담실 206, 심화학습실 207, 교육혁신본부 208·209·211·213, 준비실 210, 교수학습센터장 212'],['3층','강의실 301·302·304, 오픈소스 SW 실습실 303, Biz Capstone실 305, 금융경제학과 사무실 306·307, 심화학습 LAB 308, 준비실 309, 대학원 연구실 310·311·313, 대학원 강의실 312, 연구실 314'],['4층','컴퓨터실습실 401·402, 준비실 403, 강의실 404~406 (404호 거시경제의 이해)'],['5층','교수연구실 501·502·504~507·512~516, 회계세무학과 학과장실 503, 세미나실 508·509, 강의실 510·511'],['6층','교수연구실 601~607·612~615, 세미나실 608·609, 강의실 610·611, 융합경영학과 학과장실 615-1'],['7층','교수연구실 701~705·707·712~714, 경제학과 학과장실 706, 세미나실 708·709, 강의실 710·711 (711호 회계학원론), 교수휴게실 715']],rooms:{'B1':[{no:'B01',name:'전기실',t:'etc'},{no:'B02',name:'기계실',t:'etc'}], '1':[{no:'101',name:'강의실',t:'class'},{no:'102',name:'준비실',t:'etc'},{no:'103',name:'강사휴게실',t:'etc'},{no:'103-1',name:'빅데이터비즈니스학과',t:'office'},{no:'104',name:'관리실',t:'office'},{no:'105',name:'강의실',t:'class'},{no:'106',name:'과제도서실',t:'etc'},{no:'107',name:'강의실',t:'class'},{no:'108',name:'강의실',t:'class'}], '2':[{no:'201',name:'강의실',t:'class'},{no:'202',name:'경상대학 통합학과사무실',t:'office'},{no:'203',name:'경상대학장실',t:'office'},{no:'204',name:'강의실',t:'class'},{no:'205',name:'강의실',t:'class'},{no:'206',name:'상담실',t:'office'},{no:'207',name:'심화학습실',t:'etc'},{no:'208',name:'교육혁신본부장',t:'office'},{no:'209',name:'교육성과센터 전문교수',t:'office'},{no:'210',name:'준비실',t:'etc'},{no:'211',name:'교육성과센터장실',t:'office'},{no:'212',name:'교수학습센터장',t:'office'},{no:'213',name:'교육혁신본부 교육기획실',t:'office'}], '3':[{no:'301',name:'강의실',t:'class'},{no:'302',name:'강의실',t:'class'},{no:'303',name:'오픈소스 SW 실습실',t:'lab'},{no:'304',name:'강의실',t:'class'},{no:'305',name:'Biz Capstone실',t:'lab'},{no:'306',name:'금융경제학과 사무실',t:'office'},{no:'307',name:'금융경제학과 학과장실',t:'office'},{no:'308',name:'심화학습 LAB',t:'lab'},{no:'309',name:'준비실',t:'etc'},{no:'310',name:'대학원 연구실(경영)',t:'office'},{no:'311',name:'대학원 연구실(회계)',t:'office'},{no:'312',name:'대학원 강의실(경제)',t:'class'},{no:'313',name:'대학원 연구실(경제)',t:'office'},{no:'314',name:'연구실',t:'office'}], '4':[{no:'401',name:'컴퓨터실습실',t:'lab'},{no:'402',name:'컴퓨터실습실',t:'lab'},{no:'403',name:'준비실',t:'etc'},{no:'404',name:'강의실',t:'class'},{no:'405',name:'강의실',t:'class'},{no:'406',name:'강의실',t:'class'}], '5':[{no:'501',name:'교수연구실',t:'office'},{no:'502',name:'교수연구실',t:'office'},{no:'503',name:'회계세무학과 학과장실',t:'office'},{no:'504',name:'교수연구실',t:'office'},{no:'505',name:'교수연구실',t:'office'},{no:'506',name:'교수연구실',t:'office'},{no:'507',name:'교수연구실',t:'office'},{no:'508',name:'세미나실',t:'class'},{no:'509',name:'세미나실',t:'class'},{no:'510',name:'강의실',t:'class'},{no:'511',name:'강의실',t:'class'},{no:'512',name:'교수연구실',t:'office'},{no:'513',name:'교수연구실',t:'office'},{no:'514',name:'교수연구실',t:'office'},{no:'515',name:'교수연구실',t:'office'},{no:'516',name:'교수연구실',t:'office'}], '6':[{no:'601',name:'교수연구실',t:'office'},{no:'602',name:'교수연구실',t:'office'},{no:'603',name:'교수연구실',t:'office'},{no:'604',name:'교수연구실',t:'office'},{no:'605',name:'교수연구실',t:'office'},{no:'606',name:'교수연구실',t:'office'},{no:'607',name:'교수연구실',t:'office'},{no:'608',name:'세미나실',t:'class'},{no:'609',name:'세미나실',t:'class'},{no:'610',name:'강의실',t:'class'},{no:'611',name:'강의실',t:'class'},{no:'612',name:'교수연구실',t:'office'},{no:'613',name:'교수연구실',t:'office'},{no:'614',name:'교수연구실',t:'office'},{no:'615',name:'교수연구실',t:'office'},{no:'615-1',name:'융합경영학과 학과장실',t:'office'}], '7':[{no:'701',name:'교수연구실',t:'office'},{no:'702',name:'교수연구실',t:'office'},{no:'703',name:'교수연구실',t:'office'},{no:'704',name:'교수연구실',t:'office'},{no:'705',name:'교수연구실',t:'office'},{no:'706',name:'경제학과 학과장실',t:'office'},{no:'707',name:'교수연구실',t:'office'},{no:'708',name:'세미나실',t:'class'},{no:'709',name:'세미나실',t:'class'},{no:'710',name:'강의실',t:'class'},{no:'711',name:'강의실',t:'class'},{no:'712',name:'교수연구실',t:'office'},{no:'713',name:'교수연구실',t:'office'},{no:'714',name:'교수연구실',t:'office'},{no:'715',name:'교수휴게실',t:'etc'}]},exactPlan:true,basement:true,sum:'강의실 101~711 · 경상대학 통합학과사무실(202) · 경제학과 학과장실(706)'},
     {code:'S4',name:'인문사회관',en:'Humanities and Social Sciences Building',cat:'S',lat:36.349975,lng:127.300921,levels:5,desc:'인문교양학부(4~5층)와 외국어학과인 영어영문학과·중국어과·일본어과(1~3층)가 쓰는 건물로 5층까지 있습니다. 4층 403호에서 나눔의 교육 수업이 있고, 2층 218·219호에 인문사회대행정실, 3층 325·326호에 외국어학과 사무실이 있습니다. 1층 안내판 옆에 자동심장충격기(AED)가 비치되어 있습니다. 정문에서 가까워 계단으로 올라오면 금방입니다.',floors:[['1층','창의학습실1(105)·창의융합학습실(108)·인문사회대회의실(109)·외국어통번역센터·영어클리닉(113)·학과장실 115~117·강의실 101~104·자동심장충격기(AED)'],['2층','인문사회대행정실(218·219)·인문사회대학장실(220)·세미나실(225)·강사휴게실(223)·교수연구실 208~216·222·강의실 201~207·224'],['3층','영어영문학과·중국어과 사무실(325)·일본어과 학과사무실(326)·글로컬 아이디어 팩토리(328)·중국어과 멀티미디어실(306)·음향실습실(327)·스피킹 랩실(327-1)·강의실 301~305'],['4층','인문교양학부·외래교수휴게실(405)·TUTOR ROOM(406)·노마드러닝센터장실(422)·교수연구실 407~421·강의실 401~404 (403호 나눔의 교육)'],['5층','인문교양학부사무실(502)·인문교양학부장실(502-1)·인문교양학부회의실(504)·창고(507)·교수연구실 508~519·강의실 501·503·505']],rooms:{'1':[{no:'101',name:'강의실',t:'class'},{no:'102',name:'강의실',t:'class'},{no:'103',name:'강의실',t:'class'},{no:'104',name:'강의실',t:'class'},{no:'105',name:'창의학습실1',t:'class'},{no:'106',name:'학과장실(창의융합학과)',t:'office'},{no:'107',name:'노마드러닝센터 대표강사실',t:'office'},{no:'108',name:'창의융합학습실',t:'lab'},{no:'109',name:'인문사회대회의실',t:'office'},{no:'110',name:'세미나실',t:'class'},{no:'111',name:'대장정멀티미디어학습실',t:'lab'},{no:'113',name:'외국어통번역센터·영어클리닉',t:'office'},{no:'114',name:'의사소통클리닉',t:'office'},{no:'115',name:'학과장실(중국어과)',t:'office'},{no:'116',name:'학과장실(영어영문학과)',t:'office'},{no:'117',name:'학과장실(일본어과)',t:'office'},{no:'118',name:'인문사회대 심화토론실',t:'class'}], '2':[{no:'201',name:'강의실',t:'class'},{no:'202',name:'강의실',t:'class'},{no:'203',name:'강의실',t:'class'},{no:'204',name:'강의실',t:'class'},{no:'205',name:'강의실',t:'class'},{no:'206',name:'강의실',t:'class'},{no:'207',name:'강의실',t:'class'},{no:'208',name:'교수연구실',t:'office'},{no:'209',name:'교수연구실',t:'office'},{no:'210',name:'교수연구실',t:'office'},{no:'211',name:'교수연구실',t:'office'},{no:'212',name:'교수연구실',t:'office'},{no:'213',name:'교수연구실',t:'office'},{no:'214',name:'교수연구실',t:'office'},{no:'215',name:'교수연구실',t:'office'},{no:'216',name:'교수연구실',t:'office'},{no:'218',name:'인문사회대행정실',t:'office'},{no:'219',name:'인문사회대행정실장실',t:'office'},{no:'220',name:'인문사회대학장실',t:'office'},{no:'222',name:'교수연구실',t:'office'},{no:'223',name:'강사휴게실',t:'etc'},{no:'224',name:'강의실',t:'class'},{no:'225',name:'세미나실',t:'class'}], '3':[{no:'301',name:'강의실',t:'class'},{no:'302',name:'강의실',t:'class'},{no:'303',name:'강의실',t:'class'},{no:'304',name:'강의실',t:'class'},{no:'305',name:'강의실',t:'class'},{no:'306',name:'중국어과 멀티미디어실',t:'lab'},{no:'308',name:'교수연구실',t:'office'},{no:'309',name:'교수연구실',t:'office'},{no:'310',name:'교수연구실',t:'office'},{no:'311',name:'교수연구실',t:'office'},{no:'312',name:'교수연구실',t:'office'},{no:'313',name:'교수연구실',t:'office'},{no:'314',name:'교수연구실',t:'office'},{no:'315',name:'교수연구실',t:'office'},{no:'316',name:'교수연구실',t:'office'},{no:'317',name:'교수연구실',t:'office'},{no:'318',name:'교수연구실',t:'office'},{no:'319',name:'교수연구실',t:'office'},{no:'320',name:'교수연구실',t:'office'},{no:'321',name:'교수연구실',t:'office'},{no:'322',name:'교수연구실',t:'office'},{no:'323',name:'교수연구실',t:'office'},{no:'324',name:'창고',t:'etc'},{no:'325',name:'영어영문학과·중국어과 사무실',t:'office'},{no:'326',name:'학과사무실(일본어과)',t:'office'},{no:'327',name:'음향실습실',t:'lab'},{no:'327-1',name:'스피킹 랩실',t:'lab'},{no:'328',name:'글로컬 아이디어 팩토리',t:'etc'}], '4':[{no:'401',name:'강의실',t:'class'},{no:'402',name:'강의실',t:'class'},{no:'403',name:'강의실',t:'class'},{no:'404',name:'강의실',t:'class'},{no:'405',name:'외래교수휴게실',t:'etc'},{no:'406',name:'TUTOR ROOM',t:'office'},{no:'407',name:'교수연구실',t:'office'},{no:'408',name:'교수연구실',t:'office'},{no:'409',name:'교수연구실',t:'office'},{no:'410',name:'교수연구실',t:'office'},{no:'411',name:'교수연구실',t:'office'},{no:'412',name:'교수연구실',t:'office'},{no:'413',name:'교수연구실',t:'office'},{no:'414',name:'교수연구실',t:'office'},{no:'415',name:'교수연구실',t:'office'},{no:'416',name:'교수연구실',t:'office'},{no:'417',name:'교수연구실',t:'office'},{no:'418',name:'교수연구실',t:'office'},{no:'419',name:'교수연구실',t:'office'},{no:'420',name:'교수연구실',t:'office'},{no:'421',name:'교수연구실',t:'office'},{no:'422',name:'노마드러닝센터장실',t:'office'}], '5':[{no:'501',name:'강의실',t:'class'},{no:'502',name:'인문교양학부사무실',t:'office'},{no:'502-1',name:'인문교양학부장실',t:'office'},{no:'503',name:'강의실',t:'class'},{no:'504',name:'인문교양학부회의실',t:'office'},{no:'505',name:'강의실',t:'class'},{no:'507',name:'창고',t:'etc'},{no:'508',name:'교수연구실',t:'office'},{no:'509',name:'교수연구실',t:'office'},{no:'510',name:'교수연구실',t:'office'},{no:'511',name:'교수연구실',t:'office'},{no:'512',name:'교수연구실',t:'office'},{no:'513',name:'교수연구실',t:'office'},{no:'514',name:'교수연구실',t:'office'},{no:'515',name:'교수연구실',t:'office'},{no:'516',name:'교수연구실',t:'office'},{no:'517',name:'교수연구실',t:'office'},{no:'518',name:'교수연구실',t:'office'},{no:'519',name:'교수연구실',t:'office'}]},exactPlan:true},
@@ -3332,8 +3365,18 @@
     } catch (e) { /* 저장 공간 부족 등은 조용히 무시 */ }
   }
 
+  /* 요일별로 빈 시간표 — 초기화하면 샘플 수업 없이 완전한 백지로 시작한다 */
+  function emptyTimetable() {
+    var out = {};
+    WEEKDAYS.forEach(function (d) { out[d] = []; });
+    return out;
+  }
+
   function resetAll() {
     modalClose('settings-modal');
+    /* 처음 안내 튜토리얼을 이미 봤다면 초기화해도 다시 띄우지 않는다 */
+    var keepGuide = null;
+    try { keepGuide = localStorage.getItem(KEY.guideDone); } catch (e) {}
     Object.keys(localStorage).forEach(function (k) {
       if (k.indexOf('hanbat_map_') === 0) localStorage.removeItem(k);
     });
@@ -3349,7 +3392,7 @@
     state.heading = null;
     state.compassSmooth = null;
     disableCompass();
-    state.timetable = JSON.parse(JSON.stringify(DEFAULT_TIMETABLE));
+    state.timetable = emptyTimetable();
     state.records = [];
     state.visits = {};
     state.nav = null;
@@ -3360,6 +3403,11 @@
     state.bldg = null;
     state.gps.pos = null;
     saveState();
+    /* 저장 형식 표시를 다시 남겨야 새로고침해도 빈 시간표가 그대로 유지된다 */
+    try {
+      localStorage.setItem(KEY.schema, SCHEMA);
+      if (keepGuide) localStorage.setItem(KEY.guideDone, keepGuide);
+    } catch (e) {}
     renderAll();
     /* 효과음 설정도 처음 상태(켜짐)로 */
     sfx.muted = false;
@@ -3373,7 +3421,7 @@
     applyMapMode();
     drawRoute();
     switchTab('tab-home');
-    toast('모든 데이터를 지우고 오늘(' + state.today + ') 기준으로 초기화했습니다');
+    toast('시간표와 기록을 모두 지웠어요 · 시간표는 빈 상태로 시작합니다');
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -4271,6 +4319,27 @@
     return g;
   }
 
+  /* 이름표 글자 — 너무 길면 중간에서 두 줄로 나눠 좁은 지도에서도 자리를 찾게 한다 */
+  function splitLabelLines(code, name, size) {
+    var one = code ? code + ' ' + name : name;
+    if (textWidthPx(one, size) <= 66) return [one];
+    var seps = '· ';
+    var best = -1, bestScore = 1e9;
+    for (var i = 0; i < name.length - 1; i++) {
+      if (seps.indexOf(name.charAt(i)) < 0) continue;
+      var score = Math.abs(i + 1 - name.length / 2);
+      if (score < bestScore) { bestScore = score; best = i; }
+    }
+    if (best < 0) return [one];
+    var second = name.slice(best + 1).replace(/^\s+/, '');
+    return [(code ? code + ' ' : '') + name.slice(0, best + 1).trim(), second];
+  }
+
+  function labelNameHtml(name) {
+    var lines = splitLabelLines('', name, 9);
+    return lines.map(function (ln) { return esc(ln); }).join('<br>');
+  }
+
   /* 글자만 얹는 이름표 레이어 — 모든 건물에 붙고, 누르면 건물 정보 */
   function buildLabels() {
     var g = L.layerGroup();
@@ -4282,7 +4351,8 @@
       var mk = L.marker(anchor, {
         icon: L.divIcon({
           className: 'map-label-wrap tap',
-          html: '<span class="map-label above">' + esc(b.code) + '</span>',
+          html: '<span class="map-label bldg"><b class="lb-code">' + esc(b.code) + '</b>' +
+            '<span class="lb-name">' + labelNameHtml(b.label || b.name) + '</span></span>',
           iconSize: [0, 0]
         }),
         interactive: true,
@@ -4296,7 +4366,8 @@
       mk.addTo(g);
       g._items.push({
         code: b.code,
-        full: b.code + ' ' + b.name,
+        name: b.name,
+        labelName: b.label || b.name,
         anchor: anchor,
         marker: mk
       });
@@ -4305,70 +4376,121 @@
     return g;
   }
 
-  /* 이름표가 서로 가리지 않게 배치 — 자리가 없으면 이름 대신 코드만 */
+  /* 이름표 자리 배치 — 모든 이름표를 반드시 보여 준다.
+     자리가 겹치면 위·아래·옆으로 조금씩 밀어 빈 곳을 찾고, 그래도 빈 곳이 없으면
+     겹침이 가장 적은 자리에 둔다(이름표를 숨기거나 번호만 남기지 않는다). */
+  function layoutLabelSlots(items, areaW, areaH, obstacles) {
+    var placed = (obstacles || []).slice();
+    var out = [];
+    var order = items.map(function (_, i) { return i; });
+    order.sort(function (a, b) { return (items[a].pri || 0) - (items[b].pri || 0); });
+    order.forEach(function (idx) {
+      var it = items[idx];
+      var w = it.w, h = it.h;
+      var stepY = h + 1;
+      var stepX = Math.round(w * 0.58) + 3;
+      var cands = [[0, 0]];
+      for (var r = 1; r <= 6; r++) {
+        cands.push([0, -r * stepY], [0, r * stepY], [-r * stepX, 0], [r * stepX, 0]);
+        cands.push([-r * stepX, -r * stepY], [r * stepX, -r * stepY], [-r * stepX, r * stepY], [r * stepX, r * stepY]);
+      }
+      var best = null, bestHit = Infinity, bestDist = Infinity;
+      for (var c = 0; c < cands.length; c++) {
+        var cx = it.x + cands[c][0], cy = it.y + cands[c][1];
+        var bx = clampNum(cx - w / 2, 1, Math.max(1, areaW - w - 1));
+        var by = clampNum(cy - h / 2, 1, Math.max(1, areaH - h - 1));
+        var hit = 0;
+        for (var p = 0; p < placed.length; p++) {
+          var q = placed[p];
+          var ow = Math.min(bx + w, q.x + q.w) - Math.max(bx, q.x);
+          var oh = Math.min(by + h, q.y + q.h) - Math.max(by, q.y);
+          if (ow > 0 && oh > 0) hit += ow * oh;
+        }
+        var dist = Math.abs(cands[c][0]) + Math.abs(cands[c][1]);
+        if (hit <= 0) { best = { x: bx, y: by, w: w, h: h }; bestHit = 0; bestDist = dist; break; }
+        if (hit < bestHit || (hit === bestHit && dist < bestDist)) {
+          best = { x: bx, y: by, w: w, h: h }; bestHit = hit; bestDist = dist;
+        }
+      }
+      if (!best) best = { x: 1, y: 1, w: w, h: h };
+      placed.push(best);
+      out[idx] = best;
+    });
+    return out;
+  }
+
+  /* 지도 위 이름표 — 화면에 들어온 모든 건물에 번호+이름을 붙이고 서로 밀어 배치한다 */
   function layoutLabels() {
     var g = state.layers.labels;
     if (!g || !g._items || !state.map) return;
-    var zoom = state.map.getZoom();
-    var size = zoom >= 17 ? 10.5 : (zoom >= 15 ? 9.6 : 8.8);
     var sz = state.map.getSize();
-    var placed = [];
-    var dp = dogPos();
+    var list = [];
 
-    function boxOf(pt, text, under, dy) {
-      var w = textWidthPx(text, size) + 3;
-      var h = size + 4;
-      var y = under ? pt.y + 0.55 * h : pt.y - 1.9 * h;
-      return { x: pt.x - w / 2, y: y + (dy || 0), w: w, h: h };
-    }
-    function hits(bx) {
-      for (var i = 0; i < placed.length; i++) {
-        var p = placed[i];
-        if (bx.x < p.x + p.w && bx.x + bx.w > p.x && bx.y < p.y + p.h && bx.y + bx.h > p.y) return true;
-      }
-      return false;
-    }
-
+    /* 1) 화면 안에 있는 이름표의 내용을 먼저 채운다 */
     g._items.forEach(function (it) {
       var el = it.marker.getElement();
       var span = el ? el.querySelector('.map-label') : null;
+      it._el = el; it._span = span; it._pt = null;
       if (!el || !span) return;
       var pt = state.map.latLngToContainerPoint(it.anchor);
-      if (pt.x < 16 || pt.y < 14 || pt.x > sz.x - 16 || pt.y > sz.y - 6) {
+      if (pt.x < -20 || pt.y < -20 || pt.x > sz.x + 20 || pt.y > sz.y + 20) {
         el.style.display = 'none';
         return;
       }
-      /* 강아지(내 위치)가 서 있는 건물 이름표는 강아지를 가리지 않게 아래로 */
-      var under = !!(dp && distM(it.anchor, dp) < 90);
-      if (under) span.classList.add('below'); else span.classList.remove('below');
-
-      var text = null;
-      var dy = 0;
-      var tries = [0, -12, 12, -24, 24];
-      if (zoom >= 16.6 || labelOrder(it.code) <= 7) {
-        text = it.full;
-      } else {
-        text = it.code;
+      /* 안내 중에는 목적지·출발지 이름표가 이미 서 있으니 건물 이름표는 겹치지 않게 감춘다 */
+      if (state.nav && ((state.nav.destCode === it.code) || (state.nav.startCode === it.code && state.nav.startCode !== 'GPS'))) {
+        el.style.display = 'none';
+        return;
       }
-      for (var ti = 0; ti < tries.length; ti++) {
-        if (!hits(boxOf(pt, text, under, tries[ti]))) { dy = tries[ti]; break; }
-        if (ti === tries.length - 1) text = null;
-      }
-      if (text && text !== it.code && hits(boxOf(pt, text, under, dy))) {
-        text = it.code;
-        dy = 0;
-        for (var tj = 0; tj < tries.length; tj++) {
-          if (!hits(boxOf(pt, text, under, tries[tj]))) { dy = tries[tj]; break; }
-          if (tj === tries.length - 1) text = null;
-        }
-      }
-      if (!text) { el.style.display = 'none'; return; }
+      var codeEl = span.querySelector('.lb-code');
+      var nameEl = span.querySelector('.lb-name');
+      if (codeEl) codeEl.textContent = it.code;
+      if (nameEl) nameEl.innerHTML = labelNameHtml(it.labelName || it.name);
       el.style.display = '';
-      span.textContent = text;
-      span.style.transform = (under ? 'translate(-50%, 70%)' : 'translate(-50%, -190%)') +
-        (dy ? ' translateY(' + dy + 'px)' : '');
-      placed.push(boxOf(pt, text, under, dy));
+      it._pt = pt;
+      list.push(it);
     });
+
+    /* 2) 지도 위 조작 버튼·출처 표기·강아지는 가리지 않게 장애물로 둔다 */
+    var mapEl = state.map.getContainer();
+    var mr = mapEl.getBoundingClientRect();
+    var obstacles = [];
+    ['.leaflet-control-zoom', '.leaflet-control-attribution'].forEach(function (sel) {
+      var el = mapEl.querySelector(sel);
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      obstacles.push({ x: r.left - mr.left - 2, y: r.top - mr.top - 2, w: r.width + 4, h: r.height + 4 });
+    });
+    var dogEl = document.querySelector('.dog-marker');
+    if (dogEl && dogEl.offsetParent) {
+      var dr = dogEl.getBoundingClientRect();
+      if (dr.width) obstacles.push({ x: dr.left - mr.left - 2, y: dr.top - mr.top - 2, w: dr.width + 4, h: dr.height + 4 });
+    }
+
+    /* 3) 한 번에 크기를 읽어 서로 겹치지 않는 자리를 잡는다 */
+    var boxes = list.map(function (it) {
+      var w = Math.ceil(it._span.offsetWidth), h = Math.ceil(it._span.offsetHeight);
+      return { x: it._pt.x, y: it._pt.y, w: Math.max(w, 12), h: Math.max(h, 12), pri: labelOrder(it.code) };
+    });
+    var slots = layoutLabelSlots(boxes, sz.x, sz.y, obstacles);
+
+    /* 4) 잡은 자리로 옮기고, 건물에서 멀리 비켰으면 얇은 안내선으로 이어 준다 */
+    var lineHost = state.labelLines;
+    var lineSvg = '';
+    list.forEach(function (it, i) {
+      var b = boxes[i], s = slots[i];
+      var ccx = s.x + b.w / 2, ccy = s.y + b.h / 2;
+      var dx = Math.round(ccx - b.x);
+      var dy = Math.round(ccy - b.y);
+      it._span.style.transform = 'translate(-50%, -50%) translate(' + dx + 'px, ' + dy + 'px)';
+      var ddx = ccx - b.x, ddy = ccy - b.y;
+      if (Math.abs(ddx) + Math.abs(ddy) > 18) {
+        lineSvg += '<line x1="' + b.x.toFixed(1) + '" y1="' + b.y.toFixed(1) +
+          '" x2="' + ccx.toFixed(1) + '" y2="' + ccy.toFixed(1) + '"/>';
+        lineSvg += '<circle cx="' + b.x.toFixed(1) + '" cy="' + b.y.toFixed(1) + '" r="1.6"/>';
+      }
+    });
+    if (lineHost) lineHost.innerHTML = lineSvg;
   }
 
   function updateLabels() {
@@ -4399,6 +4521,14 @@
           zoomControl: false, attributionControl: true
         });
         L.control.zoom({ position: 'topright' }).addTo(state.map);
+
+        /* 이름표를 건물과 잇는 안내선용 SVG — 지도 좌표계 그대로 쓰려고 컨테이너에 붙인다 */
+        try {
+          var ls = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          ls.setAttribute('class', 'label-lines');
+          state.map.getContainer().appendChild(ls);
+          state.labelLines = ls;
+        } catch (eLs) { state.labelLines = null; }
 
         /* 학교 지도는 기본 OSM 타일을 회색으로 눌러 쓴다(상점·색 라벨이 배경으로 물러나고
            건물 외곽선·흰 인도·파란 보행 경로가 주인공으로 보인다). */
@@ -4915,34 +5045,51 @@
     });
     s.push('</g>');
 
-    /* 이름표 — 모든 건물(겹치면 코드만, 그마저도 안 되면 생략). 누르면 건물 정보 */
+    /* 이름표 — 모든 건물에 번호+이름을 붙인다. 겹치면 자리를 밀어 배치. 누르면 건물 정보 */
     var lblItems = [];
     BUILDINGS.forEach(function (b) {
       if (b.cat === 'G') return;
       var a = labelAnchor(b.code);
       if (!a) return;
       var q = P(a[0], a[1]);
-      lblItems.push({ code: b.code, name: b.name, x: Number(q[0]), y: Number(q[1]), pri: labelOrder(b.code) });
+      lblItems.push({
+        code: b.code,
+        labelName: b.label || b.name,
+        x: Number(q[0]),
+        y: Number(q[1]),
+        pri: labelOrder(b.code)
+      });
     });
-    lblItems.sort(function (a, b) { return a.pri - b.pri; });
-    s.push('<g font-size="9.5" font-weight="700" fill="#191F28" text-anchor="middle">');
-    var placedLabel = [];
-    var zv = state.offView && state.offView.z ? state.offView.z : 1;
-    lblItems.forEach(function (it) {
-      function put(text) {
-        var w = textWidthPx(text, 9.5) + 4, h = 11;
-        var bx = { x: it.x - w / 2, y: it.y - h / 2, w: w, h: h };
-        for (var i = 0; i < placedLabel.length; i++) {
-          var p = placedLabel[i];
-          if (bx.x < p.x + p.w && bx.x + bx.w > p.x && bx.y < p.y + p.h && bx.y + bx.h > p.y) return false;
-        }
-        placedLabel.push(bx);
-        s.push('<text x="' + it.x.toFixed(1) + '" y="' + (it.y + 3).toFixed(1) +
-          '" stroke="#EDF0F3" stroke-width="3" paint-order="stroke" fill="#191F28" pointer-events="all" data-obldg="' + it.code + '">' +
-          esc(text) + '</text>');
-        return true;
-      }
-      if (!put(it.name)) put(it.code);
+    var LABEL_FS = 8.8;
+    var lblBoxes = lblItems.map(function (it) {
+      var lines = splitLabelLines(it.code, it.labelName, LABEL_FS);
+      it.lines = lines;
+      var w = 0;
+      lines.forEach(function (ln) { w = Math.max(w, textWidthPx(ln, LABEL_FS)); });
+      return { x: it.x, y: it.y, w: w + 6, h: lines.length * (LABEL_FS + 2) + 2, pri: it.pri };
+    });
+    /* 확대 버튼·안내 문구·지도 이름표는 가리지 않는다 */
+    var svgObstacles = [];
+    var hostBox = svgHost.getBoundingClientRect();
+    ['#offline-ctrl', '#offline-tip', '#map-badge'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width) return;
+      svgObstacles.push({ x: r.left - hostBox.left - 2, y: r.top - hostBox.top - 2, w: r.width + 4, h: r.height + 4 });
+    });
+    var lblSlots = layoutLabelSlots(lblBoxes, W, H, svgObstacles);
+    s.push('<g font-size="' + LABEL_FS + '" font-weight="700" fill="#191F28" text-anchor="middle">');
+    lblItems.forEach(function (it, i) {
+      var b = lblBoxes[i], sl = lblSlots[i];
+      var cx = sl.x + b.w / 2, cy = sl.y + b.h / 2 - (it.lines.length - 1) * (LABEL_FS + 2) / 2 + LABEL_FS * 0.36;
+      var spans = '';
+      it.lines.forEach(function (ln, li) {
+        spans += '<tspan x="' + cx.toFixed(1) + '" dy="' + (li ? (LABEL_FS + 2) : 0) + '">' + esc(ln) + '</tspan>';
+      });
+      s.push('<text y="' + cy.toFixed(1) +
+        '" stroke="#EDF0F3" stroke-width="3" paint-order="stroke" fill="#191F28" pointer-events="all" data-obldg="' + it.code + '">' +
+        spans + '</text>');
     });
     s.push('</g>');
 
@@ -6657,7 +6804,12 @@
   }
 
   function modalOpen(id) { $(id).className = 'modal on'; }
-  function modalClose(id) { $(id).className = 'modal'; }
+  function modalClose(id) {
+    var el = $(id);
+    if (!el) return;
+    el.className = 'modal';
+    if (tutOn) tutOnModalClosed(id);
+  }
 
   /* ══════════════════════════════════════════════════════════════
      10-B. 시간표 시간 휠 다이얼 (오전·오후 / 시 / 분)
@@ -7143,7 +7295,7 @@
     $('btn-today').addEventListener('click', goToday);
     $('btn-next-day').addEventListener('click', function () { shiftDay(1); });
     $('btn-reset-all').addEventListener('click', function () {
-      if (confirm('저장된 시간표와 이동 기록을 모두 지우고 새 학기 시작 상태로 돌아갑니다. 계속할까요?')) resetAll();
+      if (confirm('저장된 시간표를 완전히 비우고 이동 기록도 모두 지웁니다. 계속할까요?')) resetAll();
     });
 
     /* 요일 */
@@ -7162,7 +7314,11 @@
       if (e.target === this) { modalClose('origin-modal'); return; }
       var el = e.target.closest ? e.target.closest('[data-code]') : null;
       if (!el) return;
-      if (setDefaultOrigin(el.getAttribute('data-code'))) modalClose('origin-modal');
+      if (setDefaultOrigin(el.getAttribute('data-code'))) {
+        /* 튜토리얼 중에는 고른 것만 표시하고 시트를 열어 둔 뒤 ✕·닫기로 나오게 한다 */
+        if (tutHold === 'origin') tutOriginPicked = true;
+        else modalClose('origin-modal');
+      }
     });
 
     /* 수업 핫키 */
@@ -7367,7 +7523,7 @@
     /* 모달 배경 닫기 */
     ['building-modal', 'timetable-modal', 'install-modal', 'origin-modal', 'settings-modal'].forEach(function (id) {
       $(id).addEventListener('click', function (e) {
-        if (e.target === this) this.className = 'modal';
+        if (e.target === this) modalClose(id);
       });
     });
   }
@@ -7420,13 +7576,13 @@
   var TUT_STEPS = [
     {
       sel: '#btn-default-origin',
-      msg: '안녕! 나는 안내 강아지야 🐾 여기는 <b>기본 출발지</b>. 기숙사나 정류장을 골라 두면 GPS가 없어도 여기서 출발한 걸로 계산해 줘. 한번 눌러 볼까?',
-      after: function () { modalClose('origin-modal'); }
+      msg: '안녕! 나는 안내 강아지야 🐾 여기는 <b>기본 출발지</b>. 기숙사나 정류장을 골라 두면 GPS가 없어도 거기서 출발한 걸로 계산해 줘. 눌러서 <b>정류장이나 기숙사 하나를 골라 봐</b>. 고른 뒤 ✕나 닫기를 눌러 홈으로 돌아오면 다음으로 갈게!',
+      hold: 'origin'
     },
     {
       sel: '#btn-open-tt',
-      msg: '<b>시간표 관리</b>에서 수업 시간과 강의실을 넣어 두면 홈에 다음 수업이 떠. 여기를 눌러 봐!',
-      after: function () { modalClose('timetable-modal'); }
+      msg: '<b>시간표 관리</b>를 누르면 수업 시간과 강의실을 넣을 수 있어. 창을 충분히 둘러보고 ✕나 <b>완료</b>를 눌러 나오면 다음으로 갈게!',
+      hold: 'timetable'
     },
     {
       sel: '.nav-tab[data-tab="tab-map"]',
@@ -7454,6 +7610,8 @@
     }
   ];
   var tutOn = false, tutIdx = 0;
+  var tutHold = null;            /* 시트를 직접 둘러보는 단계: 'origin' | 'timetable' */
+  var tutOriginPicked = false;   /* 기본 출발지 단계에서 실제로 하나 골랐는지 */
 
   function tutTarget() {
     var st = TUT_STEPS[tutIdx];
@@ -7506,6 +7664,8 @@
     if (!tutOn) return;
     var st = TUT_STEPS[tutIdx];
     if (!st) { tutFinish(); return; }
+    var tut = $('tut');
+    if (tut) tut.classList.remove('hold');
     $('tut-step').textContent = (tutIdx + 1) + ' / ' + TUT_STEPS.length;
     $('tut-msg').innerHTML = st.msg;
     var dots = '';
@@ -7528,11 +7688,44 @@
   function tutFinish() {
     if (!tutOn) return;
     tutOn = false;
+    tutHold = null;
     $('tut').className = '';
     try { localStorage.setItem(KEY.guideDone, '1'); } catch (e) {}
     switchTab('tab-home');
     toast('준비 끝! 이제 편하게 써 봐 🐾');
     updateHomeDogGuide();
+  }
+
+  /* 시트를 열어 직접 둘러보는 단계로 들어간다 — 스크림·말풍선을 걷고 시트만 남긴다 */
+  function tutBeginHold(kind) {
+    if (!tutOn) return;
+    var id = (kind === 'origin') ? 'origin-modal' : 'timetable-modal';
+    var sheet = $(id);
+    if (!sheet || sheet.className.indexOf('on') < 0) return;   /* 시트가 안 열렸으면 그대로 둔다 */
+    tutHold = kind;
+    if (kind === 'origin') tutOriginPicked = false;
+    var tut = $('tut');
+    if (tut) tut.classList.add('hold');
+  }
+
+  /* 시트가 닫렸을 때 — 고른 결과에 따라 다음 단계로 가거나 같은 단계에 머문다 */
+  function tutOnModalClosed(id) {
+    if (!tutOn || !tutHold) return;
+    if (id === 'origin-modal' && tutHold === 'origin') {
+      var picked = tutOriginPicked;
+      tutHold = null;
+      tutOriginPicked = false;
+      if (picked) { tutNext(); return; }
+      var tut = $('tut');
+      if (tut) tut.classList.remove('hold');
+      toast('출발지를 하나 고른 뒤 닫아야 다음으로 넘어갈 수 있어요');
+      tutShowStep();
+      return;
+    }
+    if (id === 'timetable-modal' && tutHold === 'timetable') {
+      tutHold = null;
+      tutNext();
+    }
   }
 
   function startTutorial() {
@@ -7554,12 +7747,17 @@
         tutFinish();
       });
     }
-    /* 강조한 버튼을 실제로 눌렀을 때만 다음 단계로 */
+    /* 강조한 버튼을 실제로 눌렀을 때만 다음 단계로.
+       출발지·시간표처럼 시트를 여는 단계는 바로 넘어가지 않고, 시트를 닫았을 때 넘어간다. */
     document.addEventListener('click', function (e) {
       if (!tutOn) return;
       var t = tutTarget();
       if (!t || !t.contains(e.target)) return;
       var st = TUT_STEPS[tutIdx];
+      if (st && st.hold) {
+        setTimeout(function () { tutBeginHold(st.hold); }, 60);
+        return;
+      }
       if (st && st.after) setTimeout(st.after, 80);
       setTimeout(tutNext, 40);
     }, true);
